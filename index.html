@@ -389,7 +389,7 @@ function render(){
   var app=document.getElementById("app");
   app.innerHTML=view==="inicio"?vInicio():view==="sesion"?vSesion():vGuia();
   document.querySelectorAll("nav.tabs button").forEach(function(b){if(b.dataset.go===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
-  bind();bindFb();bindX();bindAdd();
+  bind();bindFb();bindX();bindAdd();bindData();
 }
 function vInicio(){
   var h="",nx=nextMain(),tot=S.hist.length,p=phase(),ph=PH[p],wc=weekCount(),goal=S.goal,td=(new Date().getDay()+6)%7,today=ds(new Date());
@@ -458,7 +458,7 @@ function vGuia(){
   h+=box("comida","Comida y descanso",'<ul><li>Incluí proteína en cada comida (huevos, carne, pescado, pollo, lácteos, legumbres). Como mínimo, apuntá a 1 g por kilo de peso al día; hasta 1,2 g puede ayudar más si entrenás con pesas.</li><li>Tomá agua antes y después de entrenar.</li><li>Dormir bien ayuda a recuperarse.</li></ul>');
   h+=box("stop","Cuándo frenar",'<ul><li>Dolor en el pecho, mareo fuerte o falta de aire que no se recupera: cortá la sesión y consultá con tu médico.</li><li>Dolor agudo en una articulación: detené el ejercicio y avisale a Nacho.</li><li>Dolor muscular suave uno o dos días después es normal, sobre todo las primeras semanas.</li><li>Si tenés alguna condición de salud, consultala con tu médico antes de empezar.</li></ul>');
   h+=box("opinion","Tu opinión de cada ejercicio",'<p>Cuando terminás todas las series de un ejercicio, aparecen dos preguntas: <b>qué tal la dificultad</b> y <b>si sentiste el músculo trabajar</b>. También podés marcar si algo te molestó.</p><ul><li>Si te resulta fácil, la app te sugiere subir un poco el peso.</li><li>Si dos veces seguidas no lo sentís, o si te molestó, te propone otra opción.</li><li>Desde Inicio podés mandarle el resumen a Nacho para ajustar la rutina a vos.</li></ul><p class="hint">Tus respuestas quedan en este teléfono y solo se envían si tocás el botón.</p>');
-  h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-undo>Deshacer la última sesión</button><button type="button" class="btn2" data-reset style="color:var(--warm)">Borrar todo mi registro</button>');
+  h+=box("exp","Copia de seguridad del registro",''+backupHtml()+'<button type="button" class="btn2" data-export>Ver el registro como texto</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-undo>Deshacer la última sesión</button><button type="button" class="btn2" data-reset style="color:var(--warm)">Borrar todo mi registro</button>');
   return h;
 }
 
@@ -468,7 +468,7 @@ function finish(){
   EX.filter(function(e){return e.se===sid;}).forEach(function(e){var a=c[e.id];if(!a)return;var r=a.map(function(x){return {kg:x.kg,reps:x.reps,done:!!x.done};}).filter(function(x){return x.done||x.kg!==""||x.reps!=="";});if(r.some(function(x){return x.done;}))any=true;if(r.length)log[e.id]=r;});
   var xs=(S.cext[sid]||[]).filter(function(e){return e.s.some(function(r){return r.done;});});if(xs.length)any=true;
   if(!any){toast("Marcá al menos una serie como hecha.");return;}
-  var fb={};EX.filter(function(e){return e.se===sid;}).forEach(function(e){if(S.cfb[e.id]&&Object.keys(S.cfb[e.id]).length&&log[e.id])fb[e.id]=S.cfb[e.id];delete S.cfb[e.id];});S.hist.push({sid:sid,d:ds(new Date()),log:log,fb:fb,joy:S.cjoy[sid]||null,ext:xs});delete S.cjoy[sid];delete S.cext[sid];delete S.cur[sid];S.sid=nextMain();save();timerStop();toast("¡Sesión completa! Muy bien.");go("inicio");
+  var fb={};EX.filter(function(e){return e.se===sid;}).forEach(function(e){if(S.cfb[e.id]&&Object.keys(S.cfb[e.id]).length&&log[e.id])fb[e.id]=S.cfb[e.id];delete S.cfb[e.id];});S.hist.push({sid:sid,d:ds(new Date()),log:log,fb:fb,joy:S.cjoy[sid]||null,ext:xs});delete S.cjoy[sid];delete S.cext[sid];queue(sessPayload(S.hist[S.hist.length-1],S.hist.length-1));delete S.cur[sid];S.sid=nextMain();save();timerStop();toast("¡Sesión completa! Muy bien.");go("inicio");
 }
 function fbGet(id,create){var f=S.cfb[id];if(create&&!f)f=S.cfb[id]={};return f;}
 function fbPast(id){var r=[];for(var i=S.hist.length-1;i>=0;i--){var f=S.hist[i].fb&&S.hist[i].fb[id];if(f&&Object.keys(f).length)r.push(f);}return r;}
@@ -552,7 +552,7 @@ function bindX(){var app=document.getElementById("app");
   app.querySelectorAll("[data-swap]").forEach(function(b){b.onclick=function(){var ex=EX.filter(function(e){return e.id===b.dataset.swap;})[0],n=exOpts(ex).length;S.var[ex.id]=(exVar(ex)+1)%n;save();toast("Ahora: "+exName(ex));var y=window.scrollY;render();window.scrollTo(0,y);};});
   app.querySelectorAll("[data-joy]").forEach(function(b){b.onclick=function(){var v=b.dataset.joy;joySet(joyGet()===v?null:v);save();b.parentNode.querySelectorAll("[data-joy]").forEach(function(x){x.setAttribute("aria-pressed",joyGet()===x.dataset.joy);});};});
   app.querySelectorAll("[data-t30]").forEach(function(b){b.onclick=function(){if(T30.iv)return;var end=Date.now()+30000;T30.iv=setInterval(function(){var l=Math.ceil((end-Date.now())/1000);if(l<=0){clearInterval(T30.iv);T30.iv=null;b.textContent="¡Tiempo! Anotá tus repeticiones";try{navigator.vibrate&&navigator.vibrate([300,100,300]);}catch(e){}return;}b.textContent=l+" s";},200);b.textContent="30 s";};});
-  app.querySelectorAll("[data-tsave]").forEach(function(b){b.onclick=function(){var v=parseInt(document.getElementById("treps").value,10);if(!(v>0&&v<100)){toast("Anotá cuántas veces te paraste.");return;}S.tests.push({d:ds(new Date()),r:v});save();toast("Prueba guardada");render();};});
+  app.querySelectorAll("[data-tsave]").forEach(function(b){b.onclick=function(){var v=parseInt(document.getElementById("treps").value,10);if(!(v>0&&v<100)){toast("Anotá cuántas veces te paraste.");return;}S.tests.push({d:ds(new Date()),r:v});save();queue(testPayload(S.tests[S.tests.length-1],S.tests.length-1));toast("Prueba guardada");render();};});
 }
 function xGet(){return S.cext[S.sid]=S.cext[S.sid]||[];}
 function xAll(){var r=[];S.hist.forEach(function(h){(h.ext||[]).forEach(function(e){r.push({when:h.d,n:e.n,s:e.s});});});return r;}
@@ -583,6 +583,46 @@ function bindAdd(){var app=document.getElementById("app");
   app.querySelectorAll("[data-xadd]").forEach(function(b){b.onclick=function(){var inp=document.getElementById("xname"),n=inp.value.trim();if(!n){toast("Escribí el nombre del ejercicio.");inp.focus();return;}
     xGet().push({n:n,s:[{kg:"",reps:"",done:false},{kg:"",reps:"",done:false}]});save();var y=window.scrollY;render();window.scrollTo(0,y);toast("Agregado: "+n);};});
 }
+var APPID="mama";
+function sessPayload(h,n){var series=[],ops=[];
+  Object.keys(h.log||{}).forEach(function(id){var e=EX.filter(function(x){return x.id===id;})[0];if(!e)return;h.log[id].forEach(function(x,i){series.push(serieRow(e.n,exVar(e)?exName(e):"",i,x));});});
+  Object.keys(h.fb||{}).forEach(function(id){var e=EX.filter(function(x){return x.id===id;})[0];if(e)ops.push(opRow(e,h.fb[id]));});
+  (h.ext||[]).forEach(function(x){x.s.forEach(function(r,i){if(r.done||r.kg!==""||r.reps!=="")series.push(serieRow(x.n+" (agregado)","",i,r));});});
+  return {tipo:"sesion",id:"mama-"+(n+1)+"-"+h.d,persona:FBWHO,fecha:h.d,semana:"",sesion:SESS[h.sid].name,disfrute:h.joy||"",series:series,opiniones:ops};}
+function allPayloads(){return S.hist.map(function(h,n){return sessPayload(h,n);});}
+/* ---------- COPIA COMPLETA, RESTAURAR Y SINCRONIZACIÓN ---------- */
+/* Dirección de la planilla de Nacho (Google Apps Script). Vacía = sincronización apagada. */
+var SYNC_URL="";
+function exportFile(){var txt=JSON.stringify({app:APPID,persona:FBWHO,exportado:new Date().toISOString(),datos:S}),name="rutina-"+APPID+"-"+ds(new Date())+".json";
+  function mark(){S.lastExport=ds(new Date());save();render();}
+  try{var f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Copia de mi rutina"}).then(mark).catch(function(){});return;}}catch(e){}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast("Copia descargada");mark();}
+function importFile(file){var r=new FileReader();r.onload=function(){var d;try{d=JSON.parse(r.result);}catch(e){toast("No se pudo leer el archivo.");return;}
+  if(!d||d.app!==APPID||!d.datos||!d.datos.hist){toast("Ese archivo no es una copia de esta app.");return;}
+  if(!confirm("Esta copia es del "+String(d.exportado||"").slice(0,10)+" y tiene "+d.datos.hist.length+" sesiones. Reemplaza lo que hay ahora en este teléfono. ¿Seguir?"))return;
+  try{localStorage.setItem(KEY+"_antes",JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(d.datos));}catch(e){toast("No se pudo guardar.");return;}
+  toast("Copia restaurada");setTimeout(function(){location.reload();},600);};r.readAsText(file);}
+function backupHtml(){var le=S.lastExport;return '<p class="hint">Tu registro se guarda solo, en este teléfono. Se pierde si borrás la app, cambiás de celular o borrás los datos del navegador. Una vez por mes, guardá una copia: podés mandártela por WhatsApp, a Nacho o a Archivos.</p>'+
+  '<button type="button" class="btn2" data-xport>Guardar copia completa</button>'+(le?'<p class="hint" style="margin:6px 0 0">Última copia: '+le+'</p>':'')+
+  '<button type="button" class="btn2" data-ximport>Restaurar una copia</button><input type="file" id="impf" accept="application/json,.json" hidden>'+
+  (SYNC_URL?'<p class="hint" style="margin:10px 0 4px">Planilla de Nacho: '+((S.outbox||[]).length?(S.outbox.length+' envío(s) pendiente(s), se mandan solos cuando hay internet.'):'todo enviado'+(S.lastSync?' ('+S.lastSync.slice(0,10)+')':'')+'.')+'</p><button type="button" class="btn2" data-xsyncall>Reenviar todo el historial a la planilla</button>':'');}
+function queue(p){if(!SYNC_URL)return;S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);save();flush();}
+var FLUSHING=false;
+function flush(){if(!SYNC_URL||FLUSHING||!(S.outbox||[]).length||navigator.onLine===false)return;FLUSHING=true;var p=S.outbox[0];
+  fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+  .then(function(){S.outbox=S.outbox.filter(function(o){return o.id!==p.id;});S.lastSync=new Date().toISOString();save();FLUSHING=false;flush();})
+  .catch(function(){FLUSHING=false;});}
+function testPayload(t,i){return {tipo:"prueba",id:APPID+"-t"+i+"-"+t.d,persona:FBWHO,fecha:t.d,repeticiones:t.r};}
+function serieRow(n,v,i,x){return {ejercicio:n,variante:v,serie:i+1,kg:kgNum(x.kg),reps:x.reps,hecha:!!x.done};}
+function opRow(e,f){return {ejercicio:e.n,dificultad:f.dif?FBL.dif[f.dif]:"",musculo:f.mus?FBL.mus[f.mus]:"",molestia:f.dol?"Sí":""};}
+function bindData(){var app=document.getElementById("app");
+  app.querySelectorAll("[data-xport]").forEach(function(b){b.onclick=exportFile;});
+  app.querySelectorAll("[data-ximport]").forEach(function(b){b.onclick=function(){var i=document.getElementById("impf");i.value="";i.onchange=function(){if(i.files&&i.files[0])importFile(i.files[0]);};i.click();};});
+  app.querySelectorAll("[data-xsyncall]").forEach(function(b){b.onclick=function(){allPayloads().forEach(function(p){S.outbox=(S.outbox||[]).filter(function(o){return o.id!==p.id;});S.outbox.push(p);});(S.tests||[]).forEach(function(t,i){S.outbox.push(testPayload(t,i));});save();flush();toast("Enviando el historial…");render();};});
+}
+window.addEventListener("online",function(){flush();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")flush();});
+setTimeout(function(){flush();},1500);
 function bind(){
   var app=document.getElementById("app");
   app.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.open;save();go("sesion");};});
