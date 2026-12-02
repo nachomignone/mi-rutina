@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi rutina</title>
+<meta name="theme-color" content="#8A2D5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi rutina">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Layout idea: mobile app, bottom tabs, one scrolling column. Berry + teal, a softer serif for headings. */
+@font-face{font-family:'Fraunces';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/fraunces-600.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-700.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/figtree-400.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/figtree-500.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/figtree-600.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/figtree-700.woff2) format('woff2')}
+:root{
+  --bg:#F5F0F3; --surface:#FFFFFF; --surface2:#EBE0E8; --ink:#241823; --muted:#6A5A67; --line:#DACDD6;
+  --accent:#8A2D5B; --accent-ink:#FFFFFF; --warm:#0F7A6B; --warm-soft:#DDF1ED;
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161017; --surface:#211821; --surface2:#2D202C; --ink:#F1E8EF; --muted:#BBA8B7; --line:#3B2C3A;
+    --accent:#E27BAE; --accent-ink:#2A0F1D; --warm:#4FC9B5; --warm-soft:#12332E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161017; --surface:#211821; --surface2:#2D202C; --ink:#F1E8EF; --muted:#BBA8B7; --line:#3B2C3A;
+  --accent:#E27BAE; --accent-ink:#2A0F1D; --warm:#4FC9B5; --warm-soft:#12332E; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 24px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px;border-radius:6px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px}
+.hero h1{font-size:50px}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:0;color:var(--muted);max-width:46ch}
+
+/* phase card */
+.phase{background:var(--accent);color:var(--accent-ink);border:0;display:flex;flex-direction:column;gap:12px}
+.phase .stepper{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phase .stepper button{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;font-size:22px;line-height:1;display:grid;place-items:center}
+.phase .stepper button:disabled{opacity:.35}
+.phase .wk{text-align:center}
+.phase .wk b{display:block;font-family:var(--font-display);font-size:34px;line-height:1}
+.phase .wk small{font-size:13px;opacity:.85}
+.phase h2{font-size:26px}
+.phase p{margin:0;opacity:.92}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rules div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 8px;text-align:center}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rules div{background:rgba(0,0,0,.14)}}
+:root[data-theme="dark"] .rules div{background:rgba(0,0,0,.14)}
+.rules b{display:block;font-family:var(--font-display);font-size:24px;line-height:1}
+.rules small{font-size:12px;opacity:.9}
+
+/* week list */
+.week{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px}
+.day .d{font-family:var(--font-display);font-size:18px;color:var(--muted)}
+.day .t{font-weight:700}
+.day .s{font-size:14px;color:var(--muted)}
+.day.rest{background:transparent;border-style:dashed;min-height:52px;cursor:default}
+.day.opt{border-color:var(--warm)}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--surface2);white-space:nowrap}
+.badge.hot{background:var(--warm-soft);color:var(--warm)}
+.badge.ok{background:var(--accent);color:var(--accent-ink)}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--font-display);font-size:30px;line-height:1}
+.stat small{color:var(--muted);font-size:13px}
+
+/* session */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shead h2{font-size:32px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px}
+.toggle .sw{flex:0 0 auto;width:48px;height:28px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);position:relative}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.toggle[aria-pressed="true"] .sw{background:var(--accent);border-color:var(--accent)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(20px);background:var(--accent-ink)}
+details.box{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details.box>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"+";font-size:22px;color:var(--muted);line-height:1}
+details.box[open]>summary::after{content:"–"}
+details.box .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.in ul,.in ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ex.ss{border-left:5px solid var(--warm)}
+.ex.complete{border-color:var(--accent)}
+.ex .top{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-family:var(--font-display);font-size:17px}
+.ex.complete .num{background:var(--accent);color:var(--accent-ink)}
+.ex h3{font-size:19px;text-transform:none;letter-spacing:0;line-height:1.2}
+.ex h3 .star{color:var(--warm);font-size:18px;margin-left:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;font-weight:600;background:var(--surface2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tag.big{background:var(--ink);color:var(--bg)}
+.sstag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warm)}
+.log{display:flex;flex-direction:column;gap:8px}
+.set{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;align-items:center}
+.set label{font-size:12px;color:var(--muted);font-weight:600}
+.set input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:600;padding:0 12px;font-variant-numeric:tabular-nums}
+.set .n{font-family:var(--font-display);font-size:16px;color:var(--muted)}
+.set .ck{width:52px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;display:grid;place-items:center}
+.set .ck[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hint{font-size:13px;color:var(--muted)}
+.how{border-top:1px dashed var(--line);padding-top:6px}
+.how summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:44px;display:flex;align-items:center;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:" ▾";margin-left:6px}
+.how[open] summary::after{content:" ▴"}
+.how .in{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.how h4{margin:0 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.how p{margin:0}
+.how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.vid{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--warm);text-decoration:none}
+.cta{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
+.cta.done{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.next{display:flex;flex-direction:column;gap:8px}
+.next h2{font-size:32px}
+.next p{margin:0}
+.day.today{border:2px solid var(--accent)}
+.note{background:var(--warm-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+
+/* guide */
+.guide h2{font-size:32px}
+table.rir{width:100%;border-collapse:collapse;font-size:15px}
+table.rir td,table.rir th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.rir th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+textarea#export{width:100%;min-height:140px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+.btn2{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font-weight:700}
+
+.info{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:24px;line-height:1;display:grid;place-items:center}
+#sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.55)}
+#sheet.on{display:flex;align-items:flex-end}
+#sheet .panel{background:var(--surface);color:var(--ink);width:100%;max-width:640px;margin:0 auto;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#sheet .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#sheet .ph h3{font-size:24px;text-transform:none;letter-spacing:0}
+#sheet .x{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px}
+#sheet h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#sheet p{margin:0}
+#sheet ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+#sheet .today{background:var(--surface2);border-radius:12px;padding:10px 12px;font-weight:600}
+/* nav + timer + toast */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:64px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+#timer{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;max-width:616px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:12px}
+#timer.on{display:flex}
+#timer .t{font-family:var(--font-display);font-size:32px;line-height:1;font-variant-numeric:tabular-nums;min-width:80px}
+#timer .l{flex:1;min-width:0;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid currentColor;background:transparent;font-weight:700;padding:0 12px}
+#timer.end{background:var(--warm);color:#fff}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;display:none;max-width:90%;text-align:center}
+#toast.on{display:block}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.fb{display:none;border-top:1px dashed var(--line);padding-top:10px;flex-direction:column;gap:10px}
+.ex.complete .fb{display:flex}
+.fbt{font-weight:700;font-size:14px}
+.fbq{display:flex;flex-direction:column;gap:6px}
+.fbq>span{font-size:13px;color:var(--muted)}
+.fbo{display:flex;gap:8px;flex-wrap:wrap}
+.fbb{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 12px;font-weight:600}
+.fbb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fbb.warn[aria-pressed="true"]{background:var(--warm);border-color:var(--warm);color:var(--accent-ink)}
+.fbnote{font-size:13px;background:var(--warm-soft);border-radius:10px;padding:8px 10px}
+
+.phase .bar{background:rgba(255,255,255,.28)}
+.phase .bar i{background:currentColor}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phase .bar{background:rgba(0,0,0,.2)}}
+:root[data-theme="dark"] .phase .bar{background:rgba(0,0,0,.2)}
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dots span{width:30px;height:30px;border-radius:50%;border:2px solid var(--accent)}
+.dots span.on{background:var(--accent)}
+.goalc{display:flex;flex-direction:column;gap:10px}
+.goalc p{margin:0}
+.day.pil{background:var(--warm-soft);border-color:transparent;cursor:default}
+.badge.warm{background:var(--warm);color:var(--surface)}
+
+</style>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite"></div>
+<main class="wrap" id="app"></main>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="panel" id="panel"></div></div>
+<div id="timer" role="timer" aria-live="off"><div class="t" id="tt">0:00</div><div class="l" id="tl">Descanso</div><button type="button" id="tsub" aria-label="Restar 15 segundos">−15</button><button type="button" id="tadd" aria-label="Sumar 15 segundos">+15</button><button type="button" id="tx" aria-label="Cerrar temporizador">✕</button></div>
+<nav class="tabs" aria-label="Secciones">
+  <button type="button" data-go="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Inicio</button>
+  <button type="button" data-go="sesion"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Entrenar</button>
+  <button type="button" data-go="guia"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Guía</button>
+</nav>
+<script>
+/* ---------- DATOS ---------- */
+var SESS = {
+  a:{name:"Cuerpo completo A", focus:"Piernas, pecho y espalda", dur:"40–45 min", blurb:"Empezás por las piernas, que son los músculos más grandes, y seguís con pecho, espalda y brazos. Cierra con un ejercicio de abdomen de pie."},
+  b:{name:"Cuerpo completo B", focus:"Piernas, hombros y espalda", dur:"40–45 min", blurb:"Trabaja el movimiento de sentarse y pararse, el de agacharse sin cargar la espalda, los hombros y la espalda para mejorar la postura, y la cadera para ganar estabilidad."},
+  c:{name:"Cuerpo completo C", focus:"Equilibrio, glúteos y abdomen", dur:"40–45 min", blurb:"Ejercicios de una pierna por vez, que te preparan para las escaleras y para caminar con seguridad, más flexiones suaves, brazos y pantorrillas."}
+};
+var WARM = ["5 min de cinta o bici a un ritmo cómodo: tenés que poder charlar sin agitarte.","Círculos de hombros: 10 hacia adelante y 10 hacia atrás.","Giro suave de tronco: 10 por lado, con los brazos cruzados sobre el pecho.","Sentadilla al banco sin peso: 8 repeticiones lentas.","Apertura de banda: con una banda elástica, estirá los brazos al frente y abrilos hacia los costados. 10 repeticiones.","Antes del primer ejercicio, hacé una serie de práctica con la mitad del peso."];
+var COOL = ["Caminá suave 2 minutos para que baje el pulso.","Respirá profundo 5 veces, inhalando por la nariz y soltando por la boca.","Estirá de pie 20 a 30 segundos: frente del muslo, parte de atrás del muslo y pecho (con la mano apoyada en una pared).","Tomá agua."];
+
+/* ess = ★ esencial (versión corta y 3 series desde la etapa 2) */
+var EX = [
+ {id:"a1",se:"a",n:"Sentadilla al banco con mancuerna",ess:1,reps:"10–12",rest:"90–120 s",
+  m:"Piernas y glúteos. Es el movimiento de sentarse y pararse de una silla, pero con control.",
+  how:["Parate de espaldas a un banco o silla firme, con los pies al ancho de las caderas. Sostené una mancuerna liviana con las dos manos contra el pecho.","Llevá la cadera hacia atrás y doblá las rodillas hasta tocar apenas el asiento.","Empujá el piso con todo el pie para volver a pararte, sin tomar impulso."],
+  feel:"Trabajan los muslos y los glúteos, con la espalda erguida.",err:"Dejarse caer sobre el banco, rodillas hacia adentro, despegar los talones.",
+  alt:"Sentadilla sin peso al banco · sentadilla con banda elástica",tip:"Es el ejercicio más útil para la vida diaria: levantarte del sillón, del auto o del piso. Las primeras veces hacela sin mancuerna.",q:"sentadilla al banco mancuerna tecnica principiantes"},
+ {id:"a2",se:"a",n:"Press de pecho en polea, de pie",ess:1,reps:"12–15",rest:"60–90 s",
+  m:"Pecho, hombros y la parte de atrás del brazo.",
+  how:["Poné las poleas a la altura del pecho y agarrá una manija en cada mano. Parate de espaldas a la máquina, con un pie adelante y otro atrás, y el abdomen firme.","Empujá las manos hacia adelante hasta casi estirar los brazos, sin inclinarte.","Volvé despacio hasta que las manos queden a la altura del pecho."],
+  feel:"Trabajan el pecho y los brazos, con el cuerpo estable.",err:"Inclinarse hacia adelante, arquear la espalda, soltar la tensión de golpe.",
+  alt:"Flexiones inclinadas · press de pecho con mancuernas en banco · press con banda elástica",tip:"Si la polea es una sola, hacé un brazo por vez. Exhalá al empujar.",q:"press de pecho en polea de pie tecnica"},
+ {id:"a3",se:"a",n:"Jalón al pecho",ess:1,reps:"12–15",rest:"60–90 s",
+  m:"Espalda y la parte de adelante del brazo. Ayuda a mantener la postura erguida.",
+  how:["Sentate con los muslos debajo del rodillo y agarrá la barra un poco más ancha que los hombros.","Sacá apenas el pecho y llevá los codos hacia abajo y atrás, hasta que la barra llegue a la parte alta del pecho.","Subí despacio, controlando, hasta estirar los brazos."],
+  feel:"Trabajo en los costados de la espalda, no en el cuello.",err:"Llevar la barra detrás de la nuca, balancear el cuerpo, encoger los hombros.",
+  alt:"Jalón con agarre neutro · remo con banda elástica anclada",tip:"Pensá en llevar los codos hacia los bolsillos, en lugar de tirar con las manos.",q:"jalon al pecho tecnica principiantes"},
+ {id:"a4",se:"a",n:"Pull-through en polea",reps:"12–15",rest:"60–90 s",
+  m:"Glúteos y la parte de atrás de las piernas. Enseña a agacharte llevando la cadera hacia atrás.",
+  how:["Poné la polea abajo con la cuerda. Parate de espaldas a la máquina, con la cuerda entre las piernas, y agarrala con las dos manos. Caminá un paso hacia adelante para sentir la tensión.","Con las rodillas apenas flexionadas y la espalda recta, llevá la cadera hacia atrás, como si cerraras una puerta con la cola. Las manos pasan entre las piernas.","Empujá la cadera hacia adelante hasta pararte derecha, apretando los glúteos."],
+  feel:"Trabajan los glúteos y la parte de atrás de los muslos. La espalda no.",err:"Doblar mucho las rodillas como en una sentadilla, redondear la espalda, subir tirando con los brazos.",
+  alt:"Bisagra de cadera con mancuernas · bisagra con banda elástica",tip:"La polea queda detrás de vos y te ayuda a llevar la cadera hacia atrás sin cargar la espalda. Es la forma más fácil de aprender la bisagra.",q:"cable pull through tecnica principiantes"},
+ {id:"a5",se:"a",n:"Curl de bíceps con mancuernas",reps:"12–15",rest:"60 s",
+  m:"Bíceps, la parte de adelante del brazo.",
+  how:["De pie, con una mancuerna liviana en cada mano y los codos pegados a los costados.","Doblá los codos llevando las mancuernas hacia los hombros, sin mover el cuerpo.","Bajá despacio, contando 2 o 3 segundos."],
+  feel:"Trabajo en la parte de adelante del brazo.",err:"Balancear el cuerpo para subir, despegar los codos de los costados.",
+  alt:"Curl con banda elástica, parada sobre la banda · curl en polea",tip:"Si el cuerpo se mueve, el peso es demasiado: bajá a unas mancuernas más livianas.",q:"curl de biceps mancuernas tecnica"},
+ {id:"a6",se:"a",n:"Pallof press en polea",reps:"8–10 por lado",rest:"45–60 s",
+  m:"Abdomen y costados. Aprendés a mantener el tronco firme cuando algo lo quiere girar.",
+  how:["Poné la polea a la altura del pecho con una manija. Parate de costado a la máquina, a un paso de distancia, con los pies al ancho de las caderas, y agarrá la manija con las dos manos contra el pecho.","Estirá los brazos hacia adelante sin dejar que el tronco gire hacia la polea.","Volvé las manos al pecho y repetí. Después cambiá de lado."],
+  feel:"Abdomen y costados firmes, sin que el cuerpo gire.",err:"Girar el tronco hacia la polea, inclinarse, usar demasiado peso.",
+  alt:"Pallof con banda elástica anclada · plancha inclinada",tip:"Con muy poco peso ya se siente. Si te cuesta mantenerte derecha, bajá el peso.",q:"pallof press polea tecnica"},
+
+ {id:"b1",se:"b",n:"Sentadilla sumo al banco con mancuerna",ess:1,reps:"10–12",rest:"90–120 s",
+  m:"Piernas, glúteos y la cara interna del muslo.",
+  how:["Parate de espaldas a un banco o silla firme, con los pies más separados que los hombros y las puntas hacia afuera. Sostené una mancuerna con las dos manos frente a las piernas.","Doblá las rodillas y llevá la cadera hacia abajo hasta tocar apenas el asiento, con las rodillas siguiendo la dirección de los pies.","Empujá el piso para volver a pararte, apretando los glúteos."],
+  feel:"Trabajan los muslos y los glúteos, con la espalda erguida.",err:"Rodillas que se van hacia adentro, dejarse caer sobre el banco, inclinarse hacia adelante.",
+  alt:"Sentadilla al banco con mancuerna · sentadilla con banda elástica",tip:"La postura más ancha es más estable y cómoda para muchas personas. Si te molesta la cadera, achicá la separación.",q:"sentadilla sumo mancuerna banco tecnica"},
+ {id:"b2",se:"b",n:"Bisagra de cadera con mancuernas",ess:1,reps:"10–12",rest:"90–120 s",
+  m:"Parte de atrás de las piernas, glúteos y espalda baja. Enseña a agacharte sin cargar la espalda.",
+  how:["Parate con los pies al ancho de las caderas, las rodillas apenas flexionadas y una mancuerna liviana en cada mano frente a los muslos.","Llevá la cadera hacia atrás, como si quisieras cerrar una puerta con la cola, con la espalda recta. Las mancuernas bajan rozando las piernas.","Bajá hasta sentir estirar la parte de atrás de los muslos y volvé apretando los glúteos."],
+  feel:"Estiramiento atrás de los muslos y trabajo en los glúteos. La espalda no duele.",err:"Redondear la espalda, doblar demasiado las rodillas como en una sentadilla, alejar las pesas del cuerpo.",
+  alt:"Pull-through en polea · bisagra de cadera sin peso",tip:"Si todavía te cuesta, hacé primero el pull-through en polea del día A. Nacho te va a ayudar a verlo.",q:"peso muerto rumano mancuernas tecnica principiantes"},
+ {id:"b3",se:"b",n:"Press de hombros con mancuernas, sentada",reps:"10–12",rest:"60–90 s",
+  m:"Hombros y la parte de atrás del brazo.",
+  how:["Sentate en un banco con respaldo, con una mancuerna liviana en cada mano a la altura de los hombros.","Empujá las mancuernas hacia arriba hasta casi estirar los brazos, sin arquear la espalda.","Bajá despacio hasta que los codos queden a la altura de los hombros."],
+  feel:"Trabajan los hombros, sin pellizcos.",err:"Arquear la espalda, subir los hombros hacia las orejas, usar demasiado peso.",
+  alt:"Press de hombros con banda elástica · elevaciones laterales livianas",tip:"Empezá con las mancuernas más chicas. Con el respaldo, la espalda queda protegida. Si algo te molesta en el hombro, acortá el recorrido.",q:"press de hombros mancuernas sentada tecnica"},
+ {id:"b4",se:"b",n:"Remo sentado en polea",ess:1,reps:"12–15",rest:"60–90 s",
+  m:"Espalda media y hombros. Ayuda a corregir los hombros hacia adelante.",
+  how:["Sentate con los pies apoyados en la plataforma, las rodillas apenas flexionadas y la espalda larga.","Tirá llevando los codos hacia atrás, juntando suavemente los omóplatos.","Volvé estirando los brazos despacio, sin encorvarte."],
+  feel:"Trabajo entre los omóplatos y en la espalda.",err:"Tirar con el cuerpo, subir los hombros, volver de golpe.",
+  alt:"Remo con banda elástica anclada · remo con mancuerna apoyada",tip:"Imaginá que apretás un lápiz entre los omóplatos al final del movimiento.",q:"remo sentado en polea tecnica"},
+ {id:"b5",se:"b",n:"Abducción de cadera de pie en polea",reps:"10–12 por pierna",rest:"60 s",
+  m:"Glúteos laterales y cadera. Ayudan al equilibrio y a caminar con estabilidad.",
+  how:["Poné la polea abajo y colocá el tobillero en la pierna que se mueve. Parate de costado a la máquina y agarrate de ella con una mano.","Llevá la pierna hacia el costado, alejándola de la máquina, con el cuerpo derecho y la rodilla mirando hacia adelante.","Volvé despacio sin apoyar el pie del todo. Terminá todas las repeticiones y cambiá de lado."],
+  feel:"Trabajo en el costado del glúteo de la pierna que se mueve.",err:"Inclinar el tronco hacia el costado, balancear la pierna, subirla demasiado.",
+  alt:"Abducción en máquina · abducción con banda elástica sin desplazarte",tip:"Se hace en el lugar, sin moverte. Movimiento corto y controlado, sin impulso.",q:"abduccion de cadera de pie polea tobillera tecnica"},
+ {id:"b6",se:"b",n:"Plancha inclinada (manos en un banco)",reps:"15–30 s",rest:"45 s",
+  m:"Abdomen, hombros y todo el centro del cuerpo. También la conocés de pilates.",
+  how:["Apoyá las manos en un banco firme, justo debajo de los hombros, con los pies hacia atrás y el cuerpo en línea recta de la cabeza a los talones.","Apretá el abdomen y los glúteos y sostené la posición, respirando con normalidad.","Si cuesta, usá un apoyo más alto, como la pared o una barra del multipower."],
+  feel:"Abdomen firme. La espalda baja no se hunde.",err:"Hundir la cadera, subir la cola, aguantar la respiración.",
+  alt:"Plancha en la pared · Pallof press",tip:"Anotá los segundos en el registro y tratá de sumar 5 segundos de a poco.",q:"plancha inclinada manos en banco tecnica"},
+
+ {id:"c1",se:"c",n:"Subida al escalón (step-up)",ess:1,reps:"8–10 por pierna",rest:"90 s",
+  m:"Piernas, glúteos y equilibrio. Es igual que subir una escalera.",
+  how:["Parate frente a un cajón bajo o escalón de 20 a 30 cm. Podés apoyar una mano en una barra o en la pared.","Subí apoyando todo el pie de una pierna y empujando con esa pierna, sin impulsarte con la de atrás.","Bajá despacio y repetí. Terminá todas las repeticiones de un lado antes de cambiar de pierna."],
+  feel:"Trabaja la pierna que sube, con equilibrio.",err:"Impulsarse con el pie de abajo, dejar que la rodilla se vaya hacia adentro.",
+  alt:"Sentadilla al banco · zancada estática con apoyo",tip:"Un escalón bajo y con apoyo alcanza. Subí la altura solo cuando te sientas segura.",q:"step up escalon tecnica principiantes"},
+ {id:"c2",se:"c",n:"Flexiones inclinadas (manos en un banco)",ess:1,reps:"8–12",rest:"60–90 s",
+  m:"Pecho, hombros, brazos y abdomen.",
+  how:["Apoyá las manos en un banco firme, un poco más separadas que los hombros, con los pies hacia atrás y el cuerpo en línea recta.","Doblá los codos y llevá el pecho hacia el banco, con los codos a unos 45° del cuerpo.","Empujá hasta estirar los brazos."],
+  feel:"Trabajan el pecho y los brazos, con el abdomen firme.",err:"Hundir la cadera, abrir los codos hacia los costados, bajar solo a medias.",
+  alt:"Flexiones contra la pared · press de pecho en polea",tip:"Si te cuesta, usá un apoyo más alto (la pared). Si te sobra, bajá la altura de a poco.",q:"flexiones inclinadas principiantes tecnica"},
+ {id:"c3",se:"c",n:"Remo con mancuerna apoyada en el banco",ess:1,reps:"10–12 por lado",rest:"60–90 s",
+  m:"Espalda.",
+  how:["Apoyá una mano y la rodilla del mismo lado en un banco, con el otro pie firme en el piso. Con la otra mano agarrá una mancuerna liviana. La espalda queda recta, paralela al piso.","Llevá el codo hacia el techo, pegado al cuerpo, como si arrancaras el motor de una cortadora de césped.","Bajá despacio hasta estirar el brazo."],
+  feel:"Trabajo en la espalda, del lado de la mancuerna.",err:"Girar el tronco, tirar con el brazo en lugar de con la espalda.",
+  alt:"Remo sentado en polea · remo con banda elástica",tip:"Empezá con la mancuerna más chica. Con una espalda quieta ya es suficiente desafío.",q:"remo con mancuerna apoyada tecnica"},
+ {id:"c4",se:"c",n:"Patada de glúteo en polea",reps:"10–12 por pierna",rest:"60 s",
+  m:"Glúteos.",
+  how:["Colocá el tobillero y agarrate de la máquina o de la columna.","Llevá la pierna hacia atrás desde la cadera, con la espalda quieta.","Volvé despacio."],
+  feel:"Trabajo en el glúteo de la pierna que se mueve.",err:"Arquear la espalda baja, balancear el cuerpo.",
+  alt:"Extensión de cadera con banda elástica · máquina de glúteos",tip:"Movimiento corto y controlado. No hace falta subir la pierna muy alto.",q:"patada de gluteo polea tecnica"},
+ {id:"c5",se:"c",n:"Tríceps en polea con cuerda",reps:"12–15",rest:"60 s",
+  m:"Tríceps, la parte de atrás del brazo.",
+  how:["De pie frente a la polea alta, con la cuerda en las manos y los codos pegados al cuerpo.","Extendé los brazos hacia abajo separando un poco la cuerda al final.","Volvé despacio, sin que se muevan los hombros."],
+  feel:"Trabajo en la parte de atrás del brazo.",err:"Abrir los codos, balancear el cuerpo.",
+  alt:"Barra recta en polea · extensión con banda elástica",tip:"Con poco peso y movimiento limpio es suficiente.",q:"triceps polea cuerda tecnica"},
+ {id:"c6",se:"c",n:"Elevación de talones con mancuernas",reps:"12–15",rest:"45–60 s",
+  m:"Pantorrillas. Ayudan al equilibrio y a caminar y subir escaleras con más firmeza.",
+  how:["Parate derecha con una mancuerna liviana en cada mano, a los costados, y los pies al ancho de las caderas. Apoyá una mano en una pared o barra si querés más estabilidad.","Subí sobre la punta de los pies lo más alto que puedas, sin doblar las rodillas.","Bajá despacio, contando 2 o 3 segundos."],
+  feel:"Trabajo en la parte de atrás de la pierna, debajo de la rodilla.",err:"Doblar las rodillas, rebotar, bajar de golpe.",
+  alt:"Elevación de talones sin peso, con apoyo · en un escalón bajo",tip:"Se hace en el lugar, sin moverte. Es un buen ejercicio para cerrar la sesión.",q:"elevacion de talones de pie mancuernas tecnica"}
+];
+
+var PH = {
+  1:{n:"Aprender", rng:"Sesiones 1 a 6", txt:"Lo más importante es aprender cada movimiento con calma y con poco peso. Terminá cada serie sintiendo que podrías hacer bastantes repeticiones más.", sets:"2", sob:"4"},
+  2:{n:"Afirmar", rng:"Sesiones 7 a 18", txt:"Los ejercicios con ★ pasan a 3 series. Subí un poco el peso cuando te salga fácil, siempre con buena técnica.", sets:"2–3", sob:"3"},
+  3:{n:"Fortalecer", rng:"Desde la sesión 19", txt:"Ya manejás los movimientos. Cargas un poco más exigentes, con buena técnica y sin llegar al límite.", sets:"2–3", sob:"2–3"}
+};
+var DAYS=["Lun","Mar","Mié","Jue","Vie"];
+
+/* ---------- ESTADO ---------- */
+var KEY="mi_rutina_v1";
+var S={sid:"a",express:false,goal:2,hist:[],cur:{}};
+try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); for(var k in o) S[k]=o[k];}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+if(!SESS[S.sid])S.sid="a"; if(!S.hist)S.hist=[]; if(!S.cur)S.cur={}; if(!S.cfb)S.cfb={};
+var view="inicio";
+
+/* ---------- AYUDAS ---------- */
+function pad(n){return n<10?"0"+n:""+n;}
+function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function monday(str){var p=str.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d);}
+function weekCount(){var m=monday(ds(new Date()));return S.hist.filter(function(h){return monday(h.d)===m;}).length;}
+function streak(){var set={};S.hist.forEach(function(h){set[monday(h.d)]=1;});var d=new Date(),c=0;if(!set[monday(ds(d))])d.setDate(d.getDate()-7);while(set[monday(ds(d))]){c++;d.setDate(d.getDate()-7);}return c;}
+function phase(){var t=S.hist.length;return t<6?1:t<18?2:3;}
+function setsFor(ex){return (phase()>=2&&ex.ess)?3:2;}
+function nextMain(){var o=["a","b","c"];if(!S.hist.length)return "a";return o[(o.indexOf(S.hist[S.hist.length-1].sid)+1)%3];}
+function visibleEx(sid){return EX.filter(function(e){return e.se===sid&&(!S.express||e.ess);});}
+function curLog(ex){var c=S.cur[ex.se]=S.cur[ex.se]||{},n=setsFor(ex),a=c[ex.id]=c[ex.id]||[];while(a.length<n)a.push({kg:"",reps:"",done:false});return a.slice(0,n);}
+function lastHint(ex){for(var i=S.hist.length-1;i>=0;i--){var h=S.hist[i];if(h.sid===ex.se&&h.log&&h.log[ex.id]){var p=h.log[ex.id].filter(function(x){return x.kg!==""||x.reps!=="";});if(p.length)return p.map(function(x){return (x.kg!==""?x.kg+" kg":"")+(x.kg!==""&&x.reps!==""?" × ":"")+(x.reps!==""?x.reps:"");}).join(" · ");}}return "";}
+function restSec(r){var m=r.match(/\d+/g);return m?Math.max.apply(null,m.map(Number)):60;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.className="on";clearTimeout(toast._t);toast._t=setTimeout(function(){t.className="";},2600);}
+var openHow={};
+
+/* ---------- TEMPORIZADOR ---------- */
+var T={end:0,iv:null};
+function timerStart(sec){T.end=Date.now()+sec*1000;document.getElementById("timer").className="on";document.getElementById("tl").textContent="Descanso";clearInterval(T.iv);T.iv=setInterval(timerTick,250);timerTick();}
+function timerTick(){var left=Math.round((T.end-Date.now())/1000),el=document.getElementById("timer");
+  if(left<=0){document.getElementById("tt").textContent="0:00";el.className="on end";document.getElementById("tl").textContent="Lista para la próxima serie";clearInterval(T.iv);T.iv=null;try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}return;}
+  var m=Math.floor(left/60),s=left%60;document.getElementById("tt").textContent=m+":"+(s<10?"0":"")+s;}
+function timerStop(){clearInterval(T.iv);T.iv=null;document.getElementById("timer").className="";}
+document.getElementById("tx").onclick=timerStop;
+document.getElementById("tadd").onclick=function(){if(!T.iv){T.end=Date.now();document.getElementById("timer").className="on";T.iv=setInterval(timerTick,250);}T.end+=15000;timerTick();};
+document.getElementById("tsub").onclick=function(){T.end-=15000;timerTick();};
+
+/* ---------- VISTAS ---------- */
+function render(){
+  var app=document.getElementById("app");
+  app.innerHTML=view==="inicio"?vInicio():view==="sesion"?vSesion():vGuia();
+  document.querySelectorAll("nav.tabs button").forEach(function(b){if(b.dataset.go===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  bind();bindFb();
+}
+function vInicio(){
+  var h="",nx=nextMain(),tot=S.hist.length,p=phase(),ph=PH[p],wc=weekCount(),goal=S.goal,td=(new Date().getDay()+6)%7,today=ds(new Date());
+  var did=tot>0&&S.hist[tot-1].d===today,eb,tx="";
+  if(did){eb="Hoy ya entrenaste";tx="La próxima vez te toca: ";}
+  else if(td===1||td===3){eb="Hoy es de pilates";tx="El próximo día de gimnasio te toca: ";}
+  else if(td>=5){eb="Fin de semana de descanso";tx="El próximo día de gimnasio te toca: ";}
+  else eb="Hoy te toca";
+  h+='<header class="hero"><div class="eyebrow">Gimnasio + pilates</div><h1>Mi <span>rutina</span></h1><p>Entrenar con pesas dos o tres veces por semana, a tu ritmo, para sentirte fuerte y sostener el hábito.</p></header>';
+  h+='<section class="card next"><div class="eyebrow">'+eb+'</div><h2>'+SESS[nx].name+'</h2><p class="muted">'+tx+SESS[nx].focus+' · '+SESS[nx].dur+'</p><button type="button" class="cta" data-open="'+nx+'">'+(did?"Ver la sesión":"Empezar")+'</button><p class="hint">Si un día no podés ir, no pasa nada: la próxima vez seguís con la que viene, en orden.</p></section>';
+  var dots="",n=Math.max(goal,wc);for(var i=0;i<n;i++)dots+='<span class="'+(i<wc?"on":"")+'"></span>';
+  var msg=wc>=goal?(wc>goal?"Meta cumplida, y una sesión extra.":"¡Meta cumplida!"):"Llevás "+wc+" de "+goal+(goal===1?" día.":" días.");
+  h+='<section class="card goalc"><div class="eyebrow">Meta de esta semana</div><div class="dots" aria-hidden="true">'+dots+'</div><p><b>'+msg+'</b></p><div class="chips" role="group" aria-label="Días de gimnasio por semana">'+[1,2,3].map(function(g){return '<button type="button" class="chip" data-goal="'+g+'" aria-pressed="'+(g===goal)+'">'+g+(g===1?" día":" días")+'</button>';}).join("")+'</div></section>';
+  var st=streak();
+  h+='<div class="stat"><div><b>'+st+'</b><small>'+(st===1?"semana seguida":"semanas seguidas")+'</small></div><div><b>'+tot+'</b><small>sesiones en total</small></div></div>';
+  var pt=p===1?tot+" de 6 sesiones":p===2?(tot-6)+" de 12 sesiones":"Sesión "+(tot+1),pw=p===1?tot/6*100:p===2?(tot-6)/12*100:100;
+  h+=fbCard();
+  h+='<section class="card phase" aria-label="Etapa actual"><div class="eyebrow" style="color:inherit;opacity:.85">'+ph.rng+'</div><h2>Etapa '+p+' · '+ph.n+'</h2><p>'+ph.txt+'</p><div class="rules"><div><b>'+ph.sets+'</b><small>series por ejercicio</small></div><div><b>'+ph.sob+'</b><small>repeticiones que te sobran</small></div><div><b>40</b><small>minutos aprox.</small></div></div><div><div class="bar" aria-hidden="true"><i style="width:'+Math.round(pw)+'%"></i></div><small style="display:block;margin-top:6px;opacity:.9">'+pt+(p<3?" de esta etapa":"")+'</small></div></section>';
+  h+='<div class="eyebrow">Semana tipo</div><div class="week">';
+  for(var d=0;d<5;d++){
+    if(d===1||d===3){h+='<div class="day pil'+(d===td?" today":"")+'"><span class="d">'+DAYS[d]+'</span><span><span class="t">Pilates</span><br><span class="s">Tu clase de siempre</span></span>'+(d===td?'<span class="badge warm">Hoy</span>':'<span></span>')+'</div>';}
+    else h+='<button type="button" class="day'+(d===td?" today":"")+'" data-open="'+nx+'"><span class="d">'+DAYS[d]+'</span><span><span class="t">Gimnasio</span><br><span class="s">Cuerpo completo · 40–45 min</span></span>'+(d===td?'<span class="badge warm">Hoy</span>':'<span class="badge">Ver</span>')+'</button>';
+  }
+  h+='<div class="day rest'+(td>=5?" today":"")+'"><span class="d">Sáb<br>Dom</span><span class="s">Descanso y recuperación</span><span></span></div></div>';
+  h+='<div class="note">Podés ir 1, 2 o 3 días por semana. Siempre sigue el orden A, B y C, así que cualquier combinación sirve. Lo importante es sostenerlo.</div>';
+  return h;
+}
+function vSesion(){
+  var s=SESS[S.sid],list=visibleEx(S.sid),h="",p=phase(),nx=nextMain();
+  h+='<div class="chips" role="group" aria-label="Sesiones">';
+  ["a","b","c"].forEach(function(id){h+='<button type="button" class="chip" data-sid="'+id+'" aria-pressed="'+(id===S.sid)+'">Sesión '+id.toUpperCase()+(id===nx?" · te toca":"")+'</button>';});
+  h+='</div>';
+  var tot=0,dn=0;list.forEach(function(e){curLog(e).forEach(function(x){tot++;if(x.done)dn++;});});save();
+  h+='<section class="shead"><div class="eyebrow">Etapa '+p+' · '+PH[p].n+'</div><h2>'+s.name+'</h2><div class="meta"><span class="badge">'+s.focus+'</span><span class="badge">'+(S.express?"Versión corta 25–30 min":s.dur)+'</span></div><p class="muted">'+s.blurb+'</p></section>';
+  h+='<button type="button" class="toggle" data-express aria-pressed="'+S.express+'"><span><b>Versión corta</b><br><span class="hint">Solo los ejercicios con ★. Para días de poco tiempo.</span></span><span class="sw"></span></button>';
+  h+='<div><div class="bar" aria-hidden="true"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div><div class="hint" id="prog" style="margin-top:6px">'+dn+' de '+tot+' series hechas</div></div>';
+  h+='<details class="box" data-how="warm"'+(openHow.warm?" open":"")+'><summary>Calentamiento (8–10 min)</summary><div class="in"><ol>'+WARM.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div></details>';
+  var n=0;
+  list.forEach(function(e){
+    n++;var ns=setsFor(e),lg=curLog(e),hint=lastHint(e),all=lg.every(function(x){return x.done;});
+    h+='<article class="ex'+(all?" complete":"")+'" data-ex="'+e.id+'"><div class="top"><div class="num">'+n+'</div><div style="flex:1;min-width:0"><h3>'+e.n+(e.ess?'<span class="star" title="Esencial">★</span>':'')+'</h3><div class="tags"><span class="tag big">'+ns+' × '+e.reps+'</span><span class="tag">Te sobran '+PH[p].sob+'</span><span class="tag">Descanso '+e.rest+'</span></div></div><button type="button" class="info" data-info="'+e.id+'" aria-label="Cómo se hace: '+esc(e.n)+'">i</button></div>';
+    var fn=fbNote(e); if(fn)h+='<div class="fbnote">'+fn+'</div>';
+    h+='<div class="log"><div class="set" style="margin-bottom:-2px"><span></span><label>kg</label><label>reps o seg</label><span></span></div>';
+    lg.forEach(function(x,i){h+='<div class="set"><span class="n">S'+(i+1)+'</span><input type="text" inputmode="decimal" aria-label="Peso serie '+(i+1)+'" data-f="kg" data-i="'+i+'" value="'+esc(x.kg)+'" placeholder="kg"><input type="text" inputmode="numeric" aria-label="Repeticiones serie '+(i+1)+'" data-f="reps" data-i="'+i+'" value="'+esc(x.reps)+'" placeholder="reps"><button type="button" class="ck" data-ck="'+i+'" aria-pressed="'+!!x.done+'" aria-label="Serie '+(i+1)+' hecha">'+(x.done?"✓":"")+'</button></div>';});
+    if(hint)h+='<div class="hint">Última vez · '+hint+'</div>';
+    h+='</div>'+fbHtml(e)+'</article>';
+  });
+  h+='<details class="box" data-how="cool"'+(openHow.cool?" open":"")+'><summary>Vuelta a la calma (3–5 min)</summary><div class="in"><ol>'+COOL.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div></details>';
+  h+='<button type="button" class="cta" data-finish>Terminé la sesión</button>';
+  h+='<p class="hint" style="text-align:center;margin:0">Si algo duele de forma aguda, frená y avisá. Dolor muscular suave al otro día es normal.</p>';
+  return h;
+}
+function vGuia(){
+  var h='<header class="hero guide"><div class="eyebrow">Para consultar</div><h2>Guía</h2><p>Lo que necesitás saber para entrenar bien, sin apuro y con seguridad.</p></header>';
+  function box(id,t,body,open){return '<details class="box" data-how="g_'+id+'"'+((openHow["g_"+id]||open)?" open":"")+'><summary>'+t+'</summary><div class="in">'+body+'</div></details>';}
+  h+=box("semana","Cómo organizar tu semana",'<div class="table-scroll"><table class="rir"><tr><th>Día</th><th>Qué toca</th></tr><tr><td>Lunes</td><td>Gimnasio</td></tr><tr><td>Martes</td><td>Pilates</td></tr><tr><td>Miércoles</td><td>Gimnasio</td></tr><tr><td>Jueves</td><td>Pilates</td></tr><tr><td>Viernes</td><td>Gimnasio</td></tr><tr><td>Sábado y domingo</td><td>Descanso</td></tr></table></div><ul><li><b>Si vas 3 días:</b> hacés las sesiones A, B y C, en ese orden.</li><li><b>Si vas 2 días:</b> hacés las dos que siguen. La semana próxima continuás con la que sigue.</li><li><b>Si vas 1 día:</b> una sesión por semana, rotando A, B y C. Es poco, pero alcanza para sostener el hábito y sumar fuerza.</li><li><b>Si un día no pudiste ir:</b> no se recupera ni se duplica. Seguís con la que sigue.</li></ul><p>El pilates trabaja control, movilidad y respiración. El gimnasio suma fuerza con peso, que es lo que más cuida los músculos y los huesos. Se complementan.</p>',true);
+  h+=box("equipo","Con qué se entrena",'<p>Esta rutina usa solo <b>mancuernas, poleas y bandas elásticas</b>. No hay máquina de prensa ni ejercicios en el piso: todo se hace de pie o sentada en un banco.</p><ul><li>Las poleas dan una resistencia suave y constante, y son fáciles de ajustar.</li><li>Las mancuernas permiten subir el peso de a poco.</li><li>Las bandas sirven como reemplazo cuando algo está ocupado.</li></ul><p>Antes de cada ejercicio nuevo, practicá el movimiento una vez sin peso.</p>');
+  h+=box("porque","Por qué entrenar con pesas",'<p>A partir de los 50 años el cuerpo pierde músculo y masa ósea más rápido. El entrenamiento de fuerza es de lo más efectivo para frenarlo, y además mejora el equilibrio, la postura y la energía del día a día.</p><p>No se trata de levantar mucho peso. Se trata de moverse con buena técnica y subir la carga de a poco.</p>');
+  h+=box("peso","Cómo elegir el peso",'<p>Al principio, el peso más liviano de cada máquina o las mancuernas más chicas. Después de cada serie fijate cuántas repeticiones más podrías haber hecho con buena técnica: esas son las que te sobran.</p><div class="table-scroll"><table class="rir"><tr><th>Te sobran</th><th>Cómo se siente</th></tr><tr><td><b>5 o más</b></td><td>Muy fácil. Subí el peso.</td></tr><tr><td><b>4</b></td><td>Cómodo, pero ya trabaja. Ideal al empezar.</td></tr><tr><td><b>3</b></td><td>Se nota el esfuerzo.</td></tr><tr><td><b>2</b></td><td>Exigente. Para las etapas más avanzadas.</td></tr><tr><td><b>0 a 1</b></td><td>Al límite. No hace falta llegar acá.</td></tr></table></div><p><b>Cuándo subir el peso:</b> cuando en dos sesiones seguidas completás todas las repeticiones y te sobran más de 3. Subí al peso siguiente más chico. Si la técnica se pierde, volvé al anterior.</p>');
+  h+=box("resp","Respiración y técnica",'<ul><li><b>Exhalá</b> al hacer el esfuerzo (empujar, tirar, subir) e <b>inhalá</b> al volver. No aguantes la respiración.</li><li><b>Bajá siempre despacio</b>, contando 2 o 3 segundos.</li><li><b>Descansá</b> entre series el tiempo indicado. El temporizador arranca solo cuando marcás una serie.</li><li>Si una máquina no te queda cómoda, pedí que te la ajusten. El asiento y las manijas se regulan.</li></ul>');
+  h+=box("evidencia","En qué se basa esta rutina",'<ul><li><b>OMS:</b> fuerza al menos 2 días por semana, con los grandes grupos musculares y un esfuerzo moderado o más.</li><li><b>Para empezar:</b> las guías para personas principiantes y mayores sugieren 10 a 15 repeticiones, carga baja y subir de a poco. No hace falta llegar al límite de cada serie.</li><li><b>Un solo día por semana</b> también mejora la fuerza, si el trabajo total es parecido. Lo ideal es llegar a 2.</li><li><b>Bandas y poleas:</b> los estudios muestran que sirven para ganar fuerza. Las máquinas y las pesas libres rinden algo más, por eso son la base.</li><li><b>Huesos:</b> el entrenamiento progresivo de intensidad moderada ayuda a la densidad ósea después de la menopausia, pero los cambios tardan meses. Por eso importa la constancia.</li><li><b>Respiración:</b> aguantar el aire sube la presión durante el esfuerzo. Por eso se exhala al empujar o tirar.</li></ul><p class="hint">Fuentes: OMS 2020, ACSM, NSCA y revisiones sistemáticas. Si tenés dudas médicas, consultá con tu médico.</p>');
+  h+=box("etapas","Las etapas",'<div class="table-scroll"><table class="rir"><tr><th>Etapa</th><th>Cuándo</th><th>Qué cambia</th></tr><tr><td>1 Aprender</td><td>Sesiones 1 a 6</td><td>2 series, te sobran 4</td></tr><tr><td>2 Afirmar</td><td>Sesiones 7 a 18</td><td>3 series en los ★, te sobran 3</td></tr><tr><td>3 Fortalecer</td><td>Desde la 19</td><td>Más carga, te sobran 2 o 3</td></tr></table></div><p>Las etapas avanzan con las sesiones que hacés, no con el calendario. Así el ritmo es tuyo, vayas 1, 2 o 3 días por semana.</p>');
+  h+=box("habito","Para sostener el hábito",'<ul><li><b>Elegí días y horario fijos</b> y dejá la ropa lista.</li><li><b>Ir cuenta más que ir perfecto.</b> Una sesión corta de 25 a 30 minutos (versión corta) vale como sesión completa.</li><li><b>La meta semanal</b> es de 1, 2 o 3 días: elegila vos en la pantalla de inicio.</li><li><b>Mirá tu racha</b> de semanas seguidas. Ese número es la mejor medalla.</li><li><b>Una semana sin ir no es un fracaso.</b> Se retoma en la sesión que sigue.</li></ul>');
+  h+=box("comida","Comida y descanso",'<ul><li>Incluí proteína en cada comida (huevos, carne, pescado, pollo, lácteos, legumbres). Como mínimo, apuntá a 1 g por kilo de peso al día; hasta 1,2 g puede ayudar más si entrenás con pesas.</li><li>Tomá agua antes y después de entrenar.</li><li>Dormir bien ayuda a recuperarse.</li></ul>');
+  h+=box("stop","Cuándo frenar",'<ul><li>Dolor en el pecho, mareo fuerte o falta de aire que no se recupera: cortá la sesión y consultá con tu médico.</li><li>Dolor agudo en una articulación: detené el ejercicio y avisale a Nacho.</li><li>Dolor muscular suave uno o dos días después es normal, sobre todo las primeras semanas.</li><li>Si tenés alguna condición de salud, consultala con tu médico antes de empezar.</li></ul>');
+  h+=box("opinion","Tu opinión de cada ejercicio",'<p>Cuando terminás todas las series de un ejercicio, aparecen dos preguntas: <b>qué tal la dificultad</b> y <b>si sentiste el músculo trabajar</b>. También podés marcar si algo te molestó.</p><ul><li>Si te resulta fácil, la app te sugiere subir un poco el peso.</li><li>Si dos veces seguidas no lo sentís, o si te molestó, te propone otra opción.</li><li>Desde Inicio podés mandarle el resumen a Nacho para ajustar la rutina a vos.</li></ul><p class="hint">Tus respuestas quedan en este teléfono y solo se envían si tocás el botón.</p>');
+  h+=box("exp","Copia de seguridad del registro",'<p class="hint">Tu registro se guarda en este teléfono. Si borrás los datos del navegador o cambiás de celular, se pierde. Copialo de vez en cuando.</p><button type="button" class="btn2" data-export>Generar copia</button><textarea id="export" readonly aria-label="Registro" style="display:none"></textarea><button type="button" class="btn2" data-undo>Deshacer la última sesión</button><button type="button" class="btn2" data-reset style="color:var(--warm)">Borrar todo mi registro</button>');
+  return h;
+}
+
+/* ---------- EVENTOS ---------- */
+function finish(){
+  var sid=S.sid,c=S.cur[sid]||{},log={},any=false;
+  EX.filter(function(e){return e.se===sid;}).forEach(function(e){var a=c[e.id];if(!a)return;var r=a.map(function(x){return {kg:x.kg,reps:x.reps,done:!!x.done};}).filter(function(x){return x.done||x.kg!==""||x.reps!=="";});if(r.some(function(x){return x.done;}))any=true;if(r.length)log[e.id]=r;});
+  if(!any){toast("Marcá al menos una serie como hecha.");return;}
+  var fb={};EX.filter(function(e){return e.se===sid;}).forEach(function(e){if(S.cfb[e.id]&&Object.keys(S.cfb[e.id]).length&&log[e.id])fb[e.id]=S.cfb[e.id];delete S.cfb[e.id];});S.hist.push({sid:sid,d:ds(new Date()),log:log,fb:fb});delete S.cur[sid];S.sid=nextMain();save();timerStop();toast("¡Sesión completa! Muy bien.");go("inicio");
+}
+function fbGet(id,create){var f=S.cfb[id];if(create&&!f)f=S.cfb[id]={};return f;}
+function fbPast(id){var r=[];for(var i=S.hist.length-1;i>=0;i--){var f=S.hist[i].fb&&S.hist[i].fb[id];if(f&&Object.keys(f).length)r.push(f);}return r;}
+function fbEntries(){var m={};S.hist.forEach(function(h){Object.keys(h.fb||{}).forEach(function(id){var f=h.fb[id];if(f&&Object.keys(f).length)(m[id]=m[id]||[]).push(f);});});return m;}
+function fbSessions(){return S.hist.length;}
+var FBWHO="Mamá";
+/* ---------- FEEDBACK ---------- */
+var FBQ=[{k:"dif",t:"¿Qué tal la dificultad?",o:[["f","Fácil"],["j","Justa"],["d","Difícil"]]},{k:"mus",t:"¿Sentiste el músculo trabajar?",o:[["s","Sí"],["p","Poco"],["n","No"]]}];
+var FBL={dif:{f:"Fácil",j:"Justa",d:"Difícil"},mus:{s:"Sí",p:"Poco",n:"No"}};
+function fbHtml(ex){var f=fbGet(ex.id)||{},h='<div class="fb"><div class="fbt">¿Cómo te fue con este ejercicio?</div>';
+  FBQ.forEach(function(q){h+='<div class="fbq"><span>'+q.t+'</span><div class="fbo" role="group" aria-label="'+q.t+'">';q.o.forEach(function(o){h+='<button type="button" class="fbb" data-fb="'+q.k+'" data-v="'+o[0]+'" aria-pressed="'+(f[q.k]===o[0])+'">'+o[1]+'</button>';});h+='</div></div>';});
+  h+='<div class="fbq"><div class="fbo"><button type="button" class="fbb warn" data-fb="dol" data-v="1" aria-pressed="'+(f.dol==="1")+'">Me molestó o me dolió</button></div></div></div>';return h;}
+function fbAlt(ex){var a=ex.alt||"";return String(a).split(" · ")[0];}
+function fbNote(ex){var p=fbPast(ex.id);if(!p.length)return "";var a=p[0],b=p[1],alt=fbAlt(ex);
+  if(a.dol)return "La última vez te molestó. Probá con menos peso o elegí otra opción: "+alt+".";
+  if(a.mus==="n"&&b&&b.mus==="n")return "Dos veces seguidas dijiste que no lo sentís. Probá otra opción: "+alt+".";
+  if(a.mus==="n")return "La última vez no lo sentiste. Fijate en la técnica (tocá la i) o probá otra opción: "+alt+".";
+  if(a.dif==="f")return "La última vez te resultó fácil: probá subir un poco el peso.";
+  if(a.dif==="d")return "La última vez te costó: usá un peso un poco menor y cuidá la técnica.";
+  return "";}
+function fbCard(){if(!Object.keys(fbEntries()).length)return "";return '<section class="card"><b>Tu opinión de los ejercicios</b><p class="muted" style="margin:4px 0 10px">Mandale el resumen a Nacho para ajustar la rutina a vos. Solo se envía si tocás el botón.</p><button type="button" class="btn2" data-fbsend>Enviar resumen a Nacho</button></section>';}
+function fbReport(){var m=fbEntries(),rev=[],ok=[];
+  Object.keys(m).forEach(function(id){var ex=EX.filter(function(e){return e.id===id;})[0];if(!ex)return;var es=m[id];
+    function col(k){return es.map(function(f){return f[k]?FBL[k][f[k]]:"–";}).join(", ");}
+    var dol=es.filter(function(f){return f.dol;}).length,l=es[es.length-1],l2=es[es.length-2];
+    var bad=dol>0||l.mus==="n"||(l.mus==="p"&&l2&&l2.mus!=="s");
+    var ln=ex.n+" — dificultad: "+col("dif")+" · músculo: "+col("mus")+(dol?" · molestia: "+dol+(dol===1?" vez":" veces"):"");
+    (bad?rev:ok).push((bad?"⚠ ":"• ")+ln);});
+  var t="Resumen de entrenamiento · "+FBWHO+" · "+ds2()+"\nSesiones hechas: "+fbSessions()+"\n";
+  if(rev.length)t+="\nPARA REVISAR\n"+rev.join("\n")+"\n";
+  if(ok.length)t+="\nVAN BIEN\n"+ok.join("\n")+"\n";
+  return t;}
+function ds2(){var d=new Date(),p=function(n){return n<10?"0"+n:""+n;};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();}
+function fbSend(){var t=fbReport();
+  function cp(){try{navigator.clipboard.writeText(t).then(function(){toast("Copiado. Pegalo en WhatsApp.");},function(){toast("No se pudo copiar.");});}catch(e){toast("No se pudo copiar.");}}
+  if(navigator.share){navigator.share({title:"Resumen de entrenamiento",text:t}).catch(function(err){if(err&&err.name!=="AbortError")cp();});}else cp();}
+function bindFb(){var app=document.getElementById("app");
+  app.querySelectorAll("[data-fb]").forEach(function(b){b.onclick=function(){var id=b.closest("article.ex").dataset.ex,k=b.dataset.fb,v=b.dataset.v,f=fbGet(id,true);if(f[k]===v)delete f[k];else f[k]=v;save();b.parentNode.querySelectorAll(".fbb").forEach(function(x){x.setAttribute("aria-pressed",f[x.dataset.fb]===x.dataset.v);});};});
+  app.querySelectorAll("[data-fbsend]").forEach(function(b){b.onclick=fbSend;});}
+function bind(){
+  var app=document.getElementById("app");
+  app.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.open;save();go("sesion");};});
+  app.querySelectorAll("[data-sid]").forEach(function(b){b.onclick=function(){S.sid=b.dataset.sid;save();render();window.scrollTo(0,0);};});
+  app.querySelectorAll("[data-goal]").forEach(function(b){b.onclick=function(){S.goal=+b.dataset.goal;save();render();};});
+  app.querySelectorAll("[data-express]").forEach(function(b){b.onclick=function(){S.express=!S.express;save();render();};});
+  app.querySelectorAll("[data-info]").forEach(function(b){b.onclick=function(){openInfo(b.dataset.info);};});
+  app.querySelectorAll("details[data-how]").forEach(function(d){d.addEventListener("toggle",function(){openHow[d.dataset.how]=d.open;});});
+  app.querySelectorAll("[data-finish]").forEach(function(b){b.onclick=finish;});
+  app.querySelectorAll("article.ex").forEach(function(a){
+    var ex=EX.filter(function(e){return e.id===a.dataset.ex;})[0];
+    a.querySelectorAll("input").forEach(function(inp){inp.oninput=function(){S.cur[ex.se][ex.id][+inp.dataset.i][inp.dataset.f]=inp.value;save();};});
+    a.querySelectorAll("[data-ck]").forEach(function(b){b.onclick=function(){var arr=S.cur[ex.se][ex.id],i=+b.dataset.ck;arr[i].done=!arr[i].done;save();b.setAttribute("aria-pressed",arr[i].done);b.textContent=arr[i].done?"✓":"";a.classList.toggle("complete",curLog(ex).every(function(x){return x.done;}));refreshProgress();if(arr[i].done)timerStart(restSec(ex.rest));};});
+  });
+  app.querySelectorAll("[data-export]").forEach(function(b){b.onclick=function(){var ta=document.getElementById("export"),lines=[];
+    S.hist.forEach(function(h){Object.keys(h.log||{}).forEach(function(id){var ex=EX.filter(function(e){return e.id===id;})[0];if(!ex)return;var s=h.log[id].filter(function(x){return x.done;}).map(function(x){return (x.kg!==""?x.kg+"kg":"")+"x"+x.reps;}).join(", ");if(s)lines.push(h.d+" · "+SESS[h.sid].name+" · "+ex.n+": "+s);});});
+    ta.value=lines.length?lines.join("\n"):"Todavía no hay registros.";ta.style.display="block";ta.select();
+    try{navigator.clipboard.writeText(ta.value).then(function(){toast("Copiado");},function(){toast("Seleccioná el texto y copialo");});}catch(e){toast("Seleccioná el texto y copialo");}};});
+  app.querySelectorAll("[data-undo]").forEach(function(b){b.onclick=function(){if(!S.hist.length){toast("No hay sesiones para deshacer.");return;}S.hist.pop();S.sid=nextMain();save();toast("Última sesión deshecha.");render();};});
+  app.querySelectorAll("[data-reset]").forEach(function(b){b.onclick=function(){if(b.dataset.arm){S.hist=[];S.cur={};S.cfb={};S.sid="a";save();toast("Registro borrado");render();}else{b.dataset.arm="1";b.textContent="Tocá otra vez para confirmar";}};});
+}
+var lastFocus=null;
+function openInfo(id){
+  var e=EX.filter(function(x){return x.id===id;})[0];if(!e)return;
+  var h='<div class="ph"><h3 id="sh-t">'+e.n+'</h3><button type="button" class="x" id="shx" aria-label="Cerrar">✕</button></div>';
+  h+='<div class="today">Ahora: '+setsFor(e)+' × '+e.reps+' · te sobran '+PH[phase()].sob+' · descanso '+e.rest+'</div>';
+  h+='<div><h4>Qué trabajás</h4><p>'+e.m+'</p></div><div><h4>Paso a paso</h4><ol>'+e.how.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ol></div>';
+  h+='<div><h4>Qué tenés que sentir</h4><p>'+e.feel+'</p></div><div><h4>Errores comunes</h4><p>'+e.err+'</p></div>';
+  h+='<div><h4>Si está ocupado o no hay</h4><p>'+e.alt+'. Son reemplazos, no ejercicios extra.</p></div><div><h4>Tip</h4><p>'+e.tip+'</p></div>';
+  h+='<a class="vid" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.q)+'" target="_blank" rel="noopener">▶ Buscar video de técnica</a>';
+  var sh=document.getElementById("sheet"),pn=document.getElementById("panel");pn.innerHTML=h;pn.scrollTop=0;sh.className="on";lastFocus=document.activeElement;
+  document.getElementById("shx").onclick=closeInfo;document.getElementById("shx").focus();
+}
+function closeInfo(){document.getElementById("sheet").className="";try{if(lastFocus)lastFocus.focus();}catch(e){}}
+document.getElementById("sheet").addEventListener("click",function(ev){if(ev.target===this)closeInfo();});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeInfo();});
+function refreshProgress(){var list=visibleEx(S.sid),tot=0,dn=0;list.forEach(function(e){curLog(e).forEach(function(x){tot++;if(x.done)dn++;});});var p=document.getElementById("prog");if(p)p.textContent=dn+" de "+tot+" series hechas";var i=document.querySelector(".bar i");if(i)i.style.width=(tot?Math.round(dn/tot*100):0)+"%";}
+function go(v){view=v;try{history.replaceState(null,"","#"+v);}catch(e){}render();window.scrollTo(0,0);}
+document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
+window.addEventListener("hashchange",function(){var h=location.hash.replace("#","");if(["inicio","sesion","guia"].indexOf(h)>-1&&h!==view){view=h;render();}});
+(function(){var h=location.hash.replace("#","");if(["inicio","sesion","guia"].indexOf(h)>-1)view=h;render();})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}});}
+
+</script>
+</body>
+</html>
