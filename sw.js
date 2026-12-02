@@ -1,7 +1,7 @@
 /* Cache para uso sin señal. Subí el número de versión al actualizar la rutina. */
-const V = "mirutina-v9";
+const V = "mirutina-v10";
 const FILES = ["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png",
-  "fonts/fraunces-600.woff2","fonts/fraunces-700.woff2","fonts/figtree-400.woff2","fonts/figtree-500.woff2","fonts/figtree-600.woff2","fonts/figtree-700.woff2"];
+  "fonts/lexend-600.woff2","fonts/lexend-700.woff2","fonts/figtree-400.woff2","fonts/figtree-500.woff2","fonts/figtree-600.woff2","fonts/figtree-700.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
